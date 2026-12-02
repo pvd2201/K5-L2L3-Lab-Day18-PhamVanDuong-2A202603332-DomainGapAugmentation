@@ -21,7 +21,7 @@ Lỗi thứ hai là gán `person` cho người đang đi xe đạp. Tôi xóa c�
 
 Lỗi bỏ sót ít hơn. Ở `r058`, tôi thêm hai người đứng chờ ở vỉa hè bên phải mà model bỏ qua. Ở `r053`, tôi thêm một xe con ở giữa ảnh.
 
-Trường hợp khó quyết định nhất là `r031`. Ở giữa ảnh có một chiếc xe to, box `car` (259, 136) – (282, 164) px, nằm trong bóng râm nên khó thấy rõ hình dáng. Từ ảnh khó phân biệt đây là xe buýt (theo quy tắc phải bỏ) hay xe tải (theo quy tắc gán `car`). Tôi quyết định coi đây là xe tải và gán lớp `car`. Nếu thật ra đó là xe buýt, box này sẽ thành nhãn thừa trong tập test, và một dự đoán `car` đúng ở vị trí này lại bị coi là đúng.
+Trường hợp khó quyết định nhất là `r031`. Ở giữa ảnh có một chiếc xe to, box `car` (259, 136) – (282, 164) px, nằm trong bóng râm nên khó thấy rõ hình dáng. Từ ảnh khó phân biệt đây là xe buýt (theo quy tắc phải bỏ) hay xe tải (theo quy tắc gán `car`). Tôi quyết định coi đây là xe tải và gán lớp `car`. Nếu thật ra đó là xe buýt, box này là nhãn thừa trong tập test: model nào không phát hiện chiếc xe này sẽ bị tính là bỏ sót một `car`.
 
 ## 2. Baseline và domain gap
 
