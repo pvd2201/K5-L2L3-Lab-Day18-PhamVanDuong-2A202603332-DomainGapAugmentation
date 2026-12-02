@@ -1,0 +1,10 @@
+{
+  "note": "Từ thu4, thêm 1 bản sao mỗi ảnh synthetic đổi màu theo histogram ảnh train thật (style hist, nâng cao) để giảm khác biệt màu sắc.",
+  "real": 1,
+  "synth": {"count": 100, "night": 0},
+  "augment": {"fliplr": 0.5},
+  "offline": {"copies": 1, "style": "hist", "apply_to": "synth"},
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}

@@ -1,0 +1,10 @@
+{
+  "note": "Từ thu4, bật mosaic 1.0 (nâng cao): ghép 4 ảnh tạo nhiều vật nhỏ và bối cảnh đa dạng, giả thuyết tăng recall vật nhỏ.",
+  "real": 1,
+  "synth": {"count": 100, "night": 0},
+  "augment": {"fliplr": 0.5, "mosaic": 1.0},
+  "offline": {},
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}
