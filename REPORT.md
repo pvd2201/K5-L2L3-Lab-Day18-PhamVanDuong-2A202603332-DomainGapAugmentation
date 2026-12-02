@@ -2,37 +2,79 @@
 
 Giữ đúng bốn mục dưới đây. Mỗi mục cần ít nhất 80 ký tự văn xuôi. Bảng, tiêu đề và dòng gợi ý không được tính. Thay các dấu `…` ở chỗ cần điền.
 
-Mã số: …
-Link fork GitHub: …
-Nơi train và thiết bị (CPU/GPU): …
+Mã số: 2A202603332
+Link fork GitHub: https://github.com/pvd2201/K5-L2L3-Lab-Day18-PhamVanDuong-2A202603332-DomainGap-Augmentation
+Nơi train và thiết bị (CPU/GPU): Google Colab, GPU Tesla T4
 
 ## 1. Dữ liệu và rà nhãn
 
 > Ghi số box giữ, chỉnh, thêm và xóa từ lệnh `labels`. Nêu lỗi gán nhãn và một trường hợp khó quyết định. Dẫn ít nhất hai tên ảnh.
 
-…
+| Tập | car | person | Giữ nguyên | Chỉnh | Thêm | Xóa |
+|---|---:|---:|---:|---:|---:|---:|
+| test (24 ảnh) | 92 | 22 | 101 | 12 | 1 | 30 |
+| train (30 ảnh) | 133 | 14 | 134 | 9 | 4 | 34 |
+
+Tôi rà từng ảnh theo quy tắc trong GUIDE. Lỗi gặp nhiều nhất của YOLO26x là gán `car` cho nắp capo xe của chính mình ở mép dưới ảnh: các box rộng cả ảnh, kiểu y ≈ 268–300. Lỗi này lặp lại ở rất nhiều ảnh train như `r047`, `r054`, `r056`, `r060`, `r061`, `r062`, `r067` và cả ảnh test `r019`, `r030`. Tôi xóa hết các box này, nên số box bị xóa lớn.
+
+Lỗi thứ hai là gán `person` cho người đang đi xe đạp. Tôi xóa các box này ở `r018`, `r025`, `r031`, `r033`, `r034` vì quy tắc bỏ người đang đi xe. Ngoài ra tôi xóa các box thừa ở cụm xe đậu đông (`r028` từ 17 còn 10 box, `r032` từ 11 còn 8 box) và chỉnh lại box cho sát phần nhìn thấy, ví dụ xe bị che ở `r020`, `r024`, `r064`.
+
+Lỗi bỏ sót ít hơn. Ở `r058`, tôi thêm hai người đứng chờ ở vỉa hè bên phải mà model bỏ qua. Ở `r053`, tôi thêm một xe con ở giữa ảnh.
+
+Trường hợp khó quyết định nhất là `r029`: một người đứng trên vỉa hè cạnh chiếc xe đạp, chân vẫn dắt xe. Người này không hẳn đang đạp, nhưng cũng không phải người đi bộ bình thường. Tôi xếp vào nhóm "người đi xe" và xóa box `person`. Lựa chọn này làm tập test chỉ còn 22 person, nên AP50 của person rất nhạy với từng box.
 
 ## 2. Baseline và domain gap
 
 > Lấy số liệu từ hàng `synth_only` trong `compare`. Điền AP50 synth trừ AP50 thật vào dòng dưới, làm tròn đến một chữ số thập phân. Dẫn tên ảnh có vật bị bỏ sót và nêu một khác biệt giữa ảnh thật với ảnh mô phỏng.
 
-Domain gap (điểm AP50): …
+Domain gap (điểm AP50): 61.1
 
 | Baseline | AP50 thật | AP50 car (ảnh thật) | AP50 person (ảnh thật) | AP50 synth |
 |---|---:|---:|---:|---:|
-| real_only | … | … | … | … |
-| synth_only | … | … | … | … |
+| real_only | 43.6 | 68.1 | 19.2 | 84.0 |
+| synth_only | 34.4 | 45.9 | 22.9 | 95.5 |
 
-…
+`synth_only` đạt 95.5 AP50 trên 24 ảnh mô phỏng nhưng chỉ còn 34.4 trên 24 ảnh thật, nên domain gap là 61.1 điểm. Recall trên ảnh thật chỉ 28.9%. Theo `results/synth_only_misses.jpg`, model bỏ sót 64 car và 17 person. Nặng nhất là `r020` (sót 10/13 vật, chủ yếu là xe nhỏ đậu dọc đường xa) và `r028` (sót 10/10, gồm xe đậu sát mép phải và 4 người đứng xa). Ngoài ra là `r015` và `r026`: xe con bị che một phần, người đứng trong bóng cây trên vỉa hè.
+
+`real_only` chỉ có 30 ảnh nhưng vẫn tốt hơn với 43.6 AP50 thật. Model này vẫn sót nhiều ở `r024` và `r028` (`results/real_only_misses.jpg`). Person là lớp yếu nhất ở cả hai baseline.
+
+Khác biệt rõ nhất giữa hai domain nằm ở cỡ vật và cách chụp. Ảnh CARLA có nhiều người đứng gần camera, to và rõ, chụp từ góc thấp. Ảnh thật có người nhỏ, ở xa, thường nằm trong bóng cây. Ngoài ra, ảnh mô phỏng có màu phẳng, sạch, không có nắp capo và vệt lóa kính chắn gió như ảnh thật. Xe buýt CARLA cũng xuất hiện lặp lại rất nhiều trong ảnh synthetic.
 
 ## 3. Quá trình thử nghiệm
 
 > Với mỗi lượt, ghi giả thuyết, thay đổi, kết quả và quyết định cho lượt sau. Nêu cách lọc và số ảnh mô phỏng đã dùng. Dẫn ảnh để nhận xét vật thể và box sau biến đổi.
 
-…
+Mọi lượt đều dùng 400 bước, imgsz 480, freeze 10 và seed 0, nên chỉ khác nhau ở dữ liệu và augmentation. Ảnh mô phỏng được lấy ngẫu nhiên theo seed từ 448 ảnh. Tôi không dùng `synth.exclude`, chỉ lọc theo điều kiện ở `thu4`.
+
+**thu1 (30 thật + 200 synth).** Giả thuyết: ảnh mô phỏng bổ sung nhiều person và car cho tập 30 ảnh thật ít ỏi. Kết quả: AP50 thật đạt 53.0 (+9.4 so với `real_only`). Person tăng mạnh từ 19.2 lên 32.0, car tăng từ 68.1 lên 73.9. Quyết định: thử giảm số synth xem tỉ lệ ảnh thật cao hơn có tốt hơn không.
+
+**thu2 (30 thật + 100 synth).** Giả thuyết: ít synth hơn thì ảnh thật chiếm phần lớn hơn trong mỗi batch. Kết quả: AP50 49.8, thấp hơn `thu1` 3.2 điểm, chủ yếu do person giảm (25.4). Với chỉ 22 person trong tập test, chênh lệch này có thể là nhiễu, nhưng chiều hướng cho thấy nhiều synth hơn giúp lớp person. Quyết định: giữ `thu2` làm nền để đo riêng từng augmentation, vì lượt này train nhanh hơn.
+
+**thu3 (thu2 + `fliplr` 0.5, augmentation đơn giản).** Giả thuyết: cảnh đường gần như đối xứng trái–phải, nên lật ngang tăng đa dạng mà box vẫn đúng. Trong `results/thu3_batch.jpg`, box vẫn ôm sát vật sau khi lật. Kết quả: AP50 48.0, giảm 1.8 so với `thu2`, nằm trong mức nhiễu. Quyết định: lật ngang không giúp rõ rệt, nhưng tôi giữ nó và thử lọc dữ liệu synth.
+
+**thu4 (thu3 + `synth.night` 0).** Giả thuyết: 24 ảnh thật đều chụp ban ngày, nên bỏ ảnh đêm sẽ thu hẹp domain gap. Vẫn dùng 100 ảnh synth, giờ chỉ lấy từ ảnh ban ngày. Kết quả: AP50 46.9, gần như không đổi so với `thu3`. Quyết định: lọc theo thời tiết hoặc giờ không phải nút thắt. Vấn đề nằm ở cỡ vật và màu sắc, nên tôi chuyển sang augmentation nâng cao.
+
+**thu5 (thu4 + `mosaic` 1.0, nâng cao).** Giả thuyết: ghép 4 ảnh tạo nhiều vật nhỏ và bối cảnh trộn thật/synth, giúp tăng recall vật nhỏ. Trong `results/thu5_batch.jpg`, ảnh thật `r046` và `r059` được ghép cạnh ảnh CARLA. Nhiều người synth bị cắt ở mép ô ghép, chỉ còn box rất nhỏ ở cạnh dưới, ví dụ ô `val-s-03-0002`. Đây là box khó và đôi khi gần như không còn thấy người. Kết quả: AP50 50.6 (+3.7 so với `thu4`), car đạt 77.4, cao nhất trong các lượt. Recall 60.5% cũng cao nhất, nhưng person chỉ 23.7.
+
+**thu6 (thu4 + `offline.style` "hist", 1 bản sao cho mỗi ảnh synth, nâng cao).** Giả thuyết: mượn phân bố màu của ảnh thật cho ảnh synth sẽ giảm khác biệt màu sắc. Trong `results/thu6_augmented.jpg`, ảnh sau biến đổi tối hơn, tương phản mạnh, trời xanh đậm và có nhiễu ở vùng sáng. Vật thể và box không đổi vị trí, nhưng ảnh trông không giống ảnh thật hơn bao nhiêu. Kết quả: AP50 49.7 (+2.8 so với `thu4`), car 76.9, person 22.5. Lượt này có 230 ảnh/epoch nên mỗi ảnh được thấy ít lần hơn.
 
 ## 4. Kết quả và kết luận
 
 > Dán bảng từ `python scripts/lab.py compare`. Ghi cấu hình đã chọn, chênh lệch AP50 so với `real_only` và một giới hạn của việc chọn cấu hình trên cùng 24 ảnh thật.
 
-…
+| Thử nghiệm | Thật+Synth+Aug | Bước | imgsz | freeze | AP50 thật | car | person | Recall | Precision | AP50 synth |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| real_only | 30+0+0 | 400 | 480 | 10 | 43.6 | 68.1 | 19.2 | 58.8 | 72.0 | 84.0 |
+| synth_only | 0+448+0 | 400 | 480 | 10 | 34.4 | 45.9 | 22.9 | 28.9 | 78.6 | 95.5 |
+| thu1 | 30+200+0 | 400 | 480 | 10 | 53.0 | 73.9 | 32.0 | 59.6 | 81.0 | 99.8 |
+| thu5 | 30+100+0 | 400 | 480 | 10 | 50.6 | 77.4 | 23.7 | 60.5 | 75.0 | 99.8 |
+| thu2 | 30+100+0 | 400 | 480 | 10 | 49.8 | 74.1 | 25.4 | 58.8 | 80.7 | 100.0 |
+| thu6 | 30+100+100 | 400 | 480 | 10 | 49.7 | 76.9 | 22.5 | 60.5 | 75.0 | 99.7 |
+| thu3 | 30+100+0 | 400 | 480 | 10 | 48.0 | 71.0 | 25.0 | 58.8 | 77.0 | 99.5 |
+| thu4 | 30+100+0 | 400 | 480 | 10 | 46.9 | 69.1 | 24.8 | 57.0 | 76.5 | 99.7 |
+
+Cấu hình đã chọn: **thu1**. Lượt này đạt 53.0 AP50 trên 24 ảnh thật, cao hơn `real_only` 9.4 điểm (43.6 → 53.0). Cải thiện đến từ cả hai lớp: car +5.8, person +12.8.
+
+Kết luận chính: trộn ảnh mô phỏng với ảnh thật có ích rõ ràng. Mọi lượt trộn đều vượt `real_only` từ 3.3 đến 9.4 điểm, trong khi chỉ dùng ảnh mô phỏng thì kém hơn 9.2 điểm vì domain gap 61.1. Các augmentation tôi thử trên nền 100 synth (lật ngang, bỏ ảnh đêm, mosaic, đổi màu theo histogram) chỉ dao động trong khoảng ±4 điểm. Chưa augmentation nào vượt được việc đơn giản là tăng số ảnh synth lên 200. Mosaic và style hist cải thiện car, nhưng không cải thiện person.
+
+Giới hạn của bằng chứng: cấu hình được chọn bằng chính 24 ảnh thật dùng để so sánh, nên con số 53.0 có xu hướng lạc quan, vì tôi đã chọn lượt cao nhất trong 6 lượt. Tập test chỉ có 22 person, nên một box đúng hoặc sai làm person AP50 thay đổi vài điểm. Mỗi cấu hình cũng chỉ chạy một seed, và seed còn đổi cả nhóm ảnh synth được chọn. Vì vậy chênh lệch dưới khoảng 3–4 điểm giữa `thu2`–`thu6` chưa đủ để kết luận augmentation nào tốt hơn. Kết hợp 200 synth với mosaic, hoặc chạy lại `thu1` và `thu5` với seed 1–2, là bước nên làm tiếp để kiểm chứng.
