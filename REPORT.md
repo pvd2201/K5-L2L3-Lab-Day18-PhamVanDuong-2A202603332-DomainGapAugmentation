@@ -56,7 +56,11 @@ Mọi lượt đều dùng 400 bước, imgsz 480, freeze 10 và seed 0, nên ch
 
 **thu5 (thu4 + `mosaic` 1.0, nâng cao).** Giả thuyết: ghép 4 ảnh tạo nhiều vật nhỏ và bối cảnh trộn thật/synth, giúp tăng recall vật nhỏ. Trong `results/thu5_batch.jpg`, ảnh thật `r046` và `r059` được ghép cạnh ảnh CARLA. Nhiều người synth bị cắt ở mép ô ghép, chỉ còn box rất nhỏ ở cạnh dưới, ví dụ ô `val-s-03-0002`. Đây là box khó và đôi khi gần như không còn thấy người. Kết quả: AP50 50.6 (+3.7 so với `thu4`), car đạt 77.4, cao nhất trong các lượt. Recall 60.5% cũng cao nhất, nhưng person chỉ 23.7.
 
-**thu6 (thu4 + `offline.style` "hist", 1 bản sao cho mỗi ảnh synth, nâng cao).** Giả thuyết: mượn phân bố màu của ảnh thật cho ảnh synth sẽ giảm khác biệt màu sắc. Trong `results/thu6_augmented.jpg`, ảnh sau biến đổi tối hơn, tương phản mạnh, trời xanh đậm và có nhiễu ở vùng sáng. Vật thể và box không đổi vị trí, nhưng ảnh trông không giống ảnh thật hơn bao nhiêu. Kết quả: AP50 49.7 (+2.8 so với `thu4`), car 76.9, person 22.5. Lượt này có 230 ảnh/epoch nên mỗi ảnh được thấy ít lần hơn.
+**thu6 (thu4 + `offline.style` "hist", 1 bản sao cho mỗi ảnh synth, nâng cao).** Giả thuyết: mượn phân bố màu của ảnh thật cho ảnh synth sẽ giảm khác biệt màu sắc. Trong `results/thu6_augmented.jpg`, ảnh sau biến đổi tối hơn, tương phản mạnh, trời xanh đậm và có nhiễu ở vùng sáng. Vật thể và box không đổi vị trí, nhưng ảnh trông không giống ảnh thật hơn bao nhiêu. Kết quả: AP50 49.7 (+2.8 so với `thu4`), car 76.9, person 22.5. Lượt này có 230 ảnh/epoch nên mỗi ảnh được thấy ít lần hơn. Quyết định: style hist và mosaic đều giúp car nhưng không giúp person. Hướng tốt nhất vẫn là số lượng synth, nên tôi quay về nền `thu1` để kết hợp và thử thêm một mức số lượng.
+
+**thu7 (thu1 + `mosaic` 1.0, kết hợp hai thay đổi có ích).** Giả thuyết: 200 synth giúp person, mosaic giúp car, nên ghép lại sẽ vượt `thu1`. Trong `results/thu7_batch.jpg`, cả 8 ô đều là ảnh synth vì ảnh thật chỉ chiếm 30/230. Mosaic tiếp tục cắt người ở mép ô thành box rất nhỏ, ví dụ ở cạnh trên của `val-s-04-0006` và `train-s-02-0009`. Kết quả: AP50 53.2, chỉ hơn `thu1` 0.2 điểm (car 74.1, person 32.4). Recall giảm từ 59.6 xuống 56.1. Quyết định: lợi ích của mosaic ở `thu5` không cộng thêm khi đã có 200 synth. Mức chênh 0.2 điểm coi như bằng nhau.
+
+**thu8 (thu1 với 300 synth).** Giả thuyết: từ 100 lên 200 synth làm person tăng mạnh, vậy 300 có thể tăng tiếp. Tôi không lọc thêm, vì `min_person` 1 vẫn giữ cả 448 ảnh, còn `min_person` 2 chỉ còn 11 ảnh. Kết quả: AP50 giảm còn 50.5, person giảm từ 32.0 xuống 25.3, car tăng nhẹ lên 75.8. Quyết định: khi ảnh thật chỉ còn 30/330 (9%), model nghiêng về domain mô phỏng (AP50 synth 99.8). Khoảng 200 synth là điểm cân bằng tốt nhất trong ba mức 100/200/300 đã thử.
 
 ## 4. Kết quả và kết luận
 
@@ -66,15 +70,17 @@ Mọi lượt đều dùng 400 bước, imgsz 480, freeze 10 và seed 0, nên ch
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | real_only | 30+0+0 | 400 | 480 | 10 | 43.6 | 68.1 | 19.2 | 58.8 | 72.0 | 84.0 |
 | synth_only | 0+448+0 | 400 | 480 | 10 | 34.4 | 45.9 | 22.9 | 28.9 | 78.6 | 95.5 |
+| thu7 | 30+200+0 | 400 | 480 | 10 | 53.2 | 74.1 | 32.4 | 56.1 | 80.0 | 98.0 |
 | thu1 | 30+200+0 | 400 | 480 | 10 | 53.0 | 73.9 | 32.0 | 59.6 | 81.0 | 99.8 |
 | thu5 | 30+100+0 | 400 | 480 | 10 | 50.6 | 77.4 | 23.7 | 60.5 | 75.0 | 99.8 |
+| thu8 | 30+300+0 | 400 | 480 | 10 | 50.5 | 75.8 | 25.3 | 57.9 | 80.5 | 99.8 |
 | thu2 | 30+100+0 | 400 | 480 | 10 | 49.8 | 74.1 | 25.4 | 58.8 | 80.7 | 100.0 |
 | thu6 | 30+100+100 | 400 | 480 | 10 | 49.7 | 76.9 | 22.5 | 60.5 | 75.0 | 99.7 |
 | thu3 | 30+100+0 | 400 | 480 | 10 | 48.0 | 71.0 | 25.0 | 58.8 | 77.0 | 99.5 |
 | thu4 | 30+100+0 | 400 | 480 | 10 | 46.9 | 69.1 | 24.8 | 57.0 | 76.5 | 99.7 |
 
-Cấu hình đã chọn: **thu1**. Lượt này đạt 53.0 AP50 trên 24 ảnh thật, cao hơn `real_only` 9.4 điểm (43.6 → 53.0). Cải thiện đến từ cả hai lớp: car +5.8, person +12.8.
+Cấu hình đã chọn: **thu7** (30 ảnh thật + 200 synth + mosaic 1.0). Lượt này đạt 53.2 AP50 trên 24 ảnh thật, cao hơn `real_only` 9.6 điểm (43.6 → 53.2). Cải thiện đến từ cả hai lớp: car +6.0, person +13.2. `thu1` (53.0) gần như ngang bằng, nên lợi ích thực sự đến từ việc trộn khoảng 200 ảnh synth chứ không phải từ mosaic.
 
-Kết luận chính: trộn ảnh mô phỏng với ảnh thật có ích rõ ràng. Mọi lượt trộn đều vượt `real_only` từ 3.3 đến 9.4 điểm, trong khi chỉ dùng ảnh mô phỏng thì kém hơn 9.2 điểm vì domain gap 61.1. Các augmentation tôi thử trên nền 100 synth (lật ngang, bỏ ảnh đêm, mosaic, đổi màu theo histogram) chỉ dao động trong khoảng ±4 điểm. Chưa augmentation nào vượt được việc đơn giản là tăng số ảnh synth lên 200. Mosaic và style hist cải thiện car, nhưng không cải thiện person.
+Kết luận chính: trộn ảnh mô phỏng với ảnh thật có ích rõ ràng. Mọi lượt trộn đều vượt `real_only` từ 3.3 đến 9.6 điểm, trong khi chỉ dùng ảnh mô phỏng thì kém hơn 9.2 điểm vì domain gap 61.1. Số lượng synth có điểm tối ưu: 100 → 200 → 300 cho AP50 lần lượt 49.8 → 53.0 → 50.5. Quá nhiều synth làm ảnh thật bị lấn át. Các augmentation (lật ngang, bỏ ảnh đêm, mosaic, đổi màu theo histogram) chỉ dao động trong khoảng ±4 điểm. Mosaic và style hist cải thiện car, nhưng không cải thiện person.
 
-Giới hạn của bằng chứng: cấu hình được chọn bằng chính 24 ảnh thật dùng để so sánh, nên con số 53.0 có xu hướng lạc quan, vì tôi đã chọn lượt cao nhất trong 6 lượt. Tập test chỉ có 22 person, nên một box đúng hoặc sai làm person AP50 thay đổi vài điểm. Mỗi cấu hình cũng chỉ chạy một seed, và seed còn đổi cả nhóm ảnh synth được chọn. Vì vậy chênh lệch dưới khoảng 3–4 điểm giữa `thu2`–`thu6` chưa đủ để kết luận augmentation nào tốt hơn. Kết hợp 200 synth với mosaic, hoặc chạy lại `thu1` và `thu5` với seed 1–2, là bước nên làm tiếp để kiểm chứng.
+Giới hạn của bằng chứng: cấu hình được chọn bằng chính 24 ảnh thật dùng để so sánh, nên con số 53.2 có xu hướng lạc quan, vì tôi đã chọn lượt cao nhất trong 8 lượt. Tập test chỉ có 22 person, nên một box đúng hoặc sai làm person AP50 thay đổi vài điểm. Mỗi cấu hình cũng chỉ chạy một seed, và seed còn đổi cả nhóm ảnh synth được chọn. Vì vậy chênh lệch 0.2 điểm giữa `thu7` và `thu1`, hay dưới khoảng 3–4 điểm giữa `thu2`–`thu6`, chưa đủ để kết luận cấu hình nào tốt hơn. Chạy lại `thu1` và `thu7` với seed 1–2 là bước nên làm tiếp để kiểm chứng.
