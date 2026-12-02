@@ -44,7 +44,7 @@ Khác biệt rõ nhất giữa hai domain nằm ở cỡ vật và cách chụp.
 
 > Với mỗi lượt, ghi giả thuyết, thay đổi, kết quả và quyết định cho lượt sau. Nêu cách lọc và số ảnh mô phỏng đã dùng. Dẫn ảnh để nhận xét vật thể và box sau biến đổi.
 
-Mọi lượt đều dùng 400 bước, imgsz 480, freeze 10 và seed 0, nên chỉ khác nhau ở dữ liệu và augmentation. Ảnh mô phỏng được lấy ngẫu nhiên theo seed từ 448 ảnh. Tôi không dùng `synth.exclude`, chỉ lọc theo điều kiện ở `thu4`.
+Mọi lượt đều dùng 400 bước, imgsz 480, freeze 10 và seed 0, nên chỉ khác nhau ở dữ liệu và augmentation. Ảnh mô phỏng được lấy ngẫu nhiên theo seed từ 448 ảnh. Tôi không dùng `synth.exclude`. Bộ lọc duy nhất là bỏ ảnh đêm (`night` 0), bắt đầu từ `thu4` và giữ nguyên ở `thu5`, `thu6`.
 
 **thu1 (30 thật + 200 synth).** Giả thuyết: ảnh mô phỏng bổ sung nhiều person và car cho tập 30 ảnh thật ít ỏi. Kết quả: AP50 thật đạt 53.0 (+9.4 so với `real_only`). Person tăng mạnh từ 19.2 lên 32.0, car tăng từ 68.1 lên 73.9. Quyết định: thử giảm số synth xem tỉ lệ ảnh thật cao hơn có tốt hơn không.
 
