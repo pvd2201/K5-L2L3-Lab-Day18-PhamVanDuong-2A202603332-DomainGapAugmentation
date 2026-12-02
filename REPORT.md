@@ -3,7 +3,7 @@
 Giữ đúng bốn mục dưới đây. Mỗi mục cần ít nhất 80 ký tự văn xuôi. Bảng, tiêu đề và dòng gợi ý không được tính. Thay các dấu `…` ở chỗ cần điền.
 
 Mã số: 2A202603332
-Link fork GitHub: https://github.com/pvd2201/K5-L2L3-Lab-Day18-PhamVanDuong-2A202603332-DomainGap-Augmentation
+Link fork GitHub: https://github.com/pvd2201/K5-L2L3-Lab-Day18-PhamVanDuong-2A202603332-DomainGapAugmentation
 Nơi train và thiết bị (CPU/GPU): Google Colab, GPU Tesla T4
 
 ## 1. Dữ liệu và rà nhãn
