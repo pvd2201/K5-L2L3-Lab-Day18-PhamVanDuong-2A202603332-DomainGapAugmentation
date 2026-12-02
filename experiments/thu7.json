@@ -1,0 +1,10 @@
+{
+  "note": "Kết hợp hai thay đổi có ích: từ thu1 (200 synth, tốt nhất) bật mosaic 1.0 vốn giúp car ở thu5; giả thuyết AP50 thật vượt thu1.",
+  "real": 1,
+  "synth": {"count": 200},
+  "augment": {"mosaic": 1.0},
+  "offline": {},
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}
